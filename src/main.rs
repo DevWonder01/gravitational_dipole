@@ -537,15 +537,6 @@ impl World {
             draw_circle(body.pos.x, body.pos.y, body.radius, body.color);
             draw_circle_lines(body.pos.x, body.pos.y, body.radius, 1.5, WHITE);
 
-            // Label sign (+m / -m)
-            let label = match body.p_type {
-                ParticleType::PositiveMass => "+m",
-                ParticleType::NegativeMass => "-m",
-                ParticleType::TestParticle => "t",
-                ParticleType::HeavyBody => "M",
-            };
-            draw_text(label, body.pos.x - 7.0, body.pos.y + 4.0, 16.0, WHITE);
-
             // Acceleration & Velocity vectors
             if self.config.show_vectors {
                 if body.vel.length_squared() > 1.0 {
@@ -559,9 +550,9 @@ impl World {
             }
         }
 
-        // 7. Equations & Diagram HUD Overlay
-        if self.config.show_equations_overlay {
-            self.draw_diagram_hud();
+        // 6. 3D Potential Surface Grid
+        if self.config.show_3d_potential {
+            self.draw_3d_potential_surface();
         }
     }
 
@@ -625,51 +616,6 @@ impl World {
             }
         }
     }
-
-    fn draw_diagram_hud(&self) {
-        let margin = 15.0;
-        let hud_w = 340.0;
-        let hud_h = 240.0;
-        let x = screen_width() - hud_w - margin;
-        let y = margin;
-
-        draw_rectangle(x, y, hud_w, hud_h, Color::new(0.08, 0.1, 0.14, 0.85));
-        draw_rectangle_lines(x, y, hud_w, hud_h, 1.5, Color::new(0.3, 0.7, 0.9, 0.8));
-
-        let mut ty = y + 22.0;
-        let tx = x + 15.0;
-
-        draw_text("Gravitational Dipole Physics", tx, ty, 18.0, GOLD);
-        ty += 22.0;
-
-        if let Some(dipole) = self.dipoles.first() {
-            if dipole.pos_idx < self.bodies.len() && dipole.neg_idx < self.bodies.len() {
-                let p_body = &self.bodies[dipole.pos_idx];
-                let n_body = &self.bodies[dipole.neg_idx];
-
-                let m = p_body.mass.abs();
-                let d = (p_body.pos - n_body.pos).length();
-                let a_theory = self.config.g_const * m / (d * d + 1e-4);
-                let p_m = m * d;
-
-                let rel_v = (p_body.vel + n_body.vel) * 0.5;
-                let v_mag = rel_v.length();
-
-                let f_i = 0.0; // Theoretical sum of inertial forces F_i = -m(-a) + m(a) = 0 N
-
-                draw_text(&format!("Mass m: {:.1} kg", m), tx, ty, 15.0, WHITE); ty += 18.0;
-                draw_text(&format!("Separation d: {:.1} m", d), tx, ty, 15.0, WHITE); ty += 18.0;
-                draw_text(&format!("Dipole Moment p_m = m d: {:.1} kg.m", p_m), tx, ty, 15.0, SKYBLUE); ty += 18.0;
-                draw_text(&format!("Theoretical Self-Acc a = Gm/d^2: {:.2} m/s^2", a_theory), tx, ty, 15.0, GREEN); ty += 18.0;
-                draw_text(&format!("Current Velocity v: {:.1} m/s", v_mag), tx, ty, 15.0, YELLOW); ty += 18.0;
-                draw_text(&format!("Inertial Force F_i = -m(-a) + m(a) = {:.1} N", f_i), tx, ty, 15.0, ORANGE); ty += 18.0;
-                draw_text(&format!("Sim Time: {:.2} s", self.time), tx, ty, 15.0, LIGHTGRAY); ty += 18.0;
-                draw_text("Disjunction Field Drive Active", tx, ty, 14.0, Color::new(0.2, 1.0, 0.4, 1.0));
-            }
-        } else {
-            draw_text("No active dipole in scene", tx, ty, 15.0, GRAY);
-        }
-    }
 }
 
 #[macroquad::main("Gravitational Dipole Self-Induced Motion")]
@@ -680,8 +626,47 @@ async fn main() {
         world.update();
         world.draw();
 
-        // egui UI floating control panel
+        // egui UI floating control panel & Telemetry HUD window
         egui_macroquad::ui(|egui_ctx: &egui::CtxRef| {
+            if world.config.show_equations_overlay {
+                egui::Window::new("Telemetry & Dipole Physics HUD")
+                    .resizable(true)
+                    .collapsible(true)
+                    .default_pos(egui::pos2(screen_width() - 360.0, 20.0))
+                    .default_width(340.0)
+                    .show(egui_ctx, |ui: &mut egui::Ui| {
+                        ui.heading("Gravitational Dipole Physics");
+                        ui.separator();
+
+                        if let Some(dipole) = world.dipoles.first() {
+                            if dipole.pos_idx < world.bodies.len() && dipole.neg_idx < world.bodies.len() {
+                                let p_body = &world.bodies[dipole.pos_idx];
+                                let n_body = &world.bodies[dipole.neg_idx];
+
+                                let m = p_body.mass.abs();
+                                let d = (p_body.pos - n_body.pos).length();
+                                let a_theory = world.config.g_const * m / (d * d + 1e-4);
+                                let p_m = m * d;
+
+                                let rel_v = (p_body.vel + n_body.vel) * 0.5;
+                                let v_mag = rel_v.length();
+                                let f_i = 0.0;
+
+                                ui.label(format!("Mass m: {:.1} kg", m));
+                                ui.label(format!("Separation d: {:.1} m", d));
+                                ui.colored_label(egui::Color32::from_rgb(100, 200, 255), format!("Dipole Moment p_m = m d: {:.1} kg.m", p_m));
+                                ui.colored_label(egui::Color32::from_rgb(100, 255, 100), format!("Theoretical Self-Acc a = Gm/d^2: {:.2} m/s^2", a_theory));
+                                ui.colored_label(egui::Color32::from_rgb(255, 230, 100), format!("Current Velocity v: {:.1} m/s", v_mag));
+                                ui.colored_label(egui::Color32::from_rgb(255, 160, 100), format!("Inertial Force F_i = -m(-a) + m(a) = {:.1} N", f_i));
+                                ui.label(format!("Sim Time: {:.2} s", world.time));
+                                ui.colored_label(egui::Color32::from_rgb(50, 255, 100), "Disjunction Field Drive Active");
+                            }
+                        } else {
+                            ui.label("No active dipole in scene");
+                        }
+                    });
+            }
+
             egui::Window::new("Gravitational Dipole Controls")
                 .resizable(true)
                 .collapsible(true)
