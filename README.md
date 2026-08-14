@@ -4,6 +4,10 @@ A high-performance interactive physics engine and visualizer built in pure Rust 
 
 This simulation models Newtonian N-body dynamics under signed mass regimes ($+m$ and $-m$). It demonstrates self-induced acceleration, gravitational dipole propulsion (Disjunction Field Drive), conservation laws under negative mass, and 3D potential field surfaces.
 
+<img width="1854" height="1111" alt="image" src="https://github.com/user-attachments/assets/1fb8d408-5571-482f-b3bd-37cf243cce54" />
+
+<img width="1854" height="1111" alt="image" src="https://github.com/user-attachments/assets/4172e2f8-c24c-42e4-a65d-5a05ffb8017f" />
+
 ---
 
 ## Mathematical Physics Foundations
