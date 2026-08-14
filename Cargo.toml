@@ -3,6 +3,14 @@ name = "gravitational_dipole"
 version = "0.1.0"
 edition = "2021"
 
+[[bin]]
+name = "gravitational_dipole"
+path = "src/main.rs"
+
+[[bin]]
+name = "sim_3d"
+path = "src/bin/sim_3d.rs"
+
 [dependencies]
 macroquad = "0.3"
 egui-macroquad = "0.2"

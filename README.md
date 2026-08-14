@@ -1,8 +1,28 @@
 # Gravitational Dipole Physics & Disjunction Field Drive Simulator
 
-A high-performance interactive physics engine and visualizer built in pure Rust with **Macroquad** and **egui**. 
+A high-performance interactive physics engine and visualizer built in pure Rust with **Macroquad** and **egui**.
 
-This simulation models Newtonian N-body dynamics under signed mass regimes ($+m$ and $-m$). It demonstrates self-induced acceleration, gravitational dipole propulsion (Disjunction Field Drive), conservation laws under negative mass, and 3D potential field surfaces.
+This repository contains two complete interactive simulation binaries modeling Newtonian N-body dynamics under signed mass regimes ($+m$ and $-m$):
+1. **2D Simulation (`gravitational_dipole`)**: 2D N-body physics with an isometric 3D gravitational potential surface visualization.
+2. **Full 3D Simulation (`sim_3d`)**: Native 3D spatial integration engine with an interactive orbiting 3D camera, 3D rendered spheres, 3D vector fields, and 3D motion trails.
+
+It demonstrates self-induced acceleration, gravitational dipole propulsion (Disjunction Field Drive), conservation laws under negative mass, and spatial potential field topologies.
+
+---
+
+## Binary Targets & How to Run
+
+### 1. Full 3D Simulation Engine
+Native 3D vector math across spatial axes $(X, Y, Z)$ with an interactive 360-degree orbiting camera:
+```bash
+cargo run --bin sim_3d --release
+```
+
+### 2. 2D & Isometric Surface Simulation
+2D physics canvas with real-time scalar potential field rendering and isometric surface grid:
+```bash
+cargo run --bin gravitational_dipole --release
+```
 
 ---
 
@@ -14,13 +34,13 @@ Consider two point masses $m_1$ and $m_2$ separated by displacement vector $\vec
 
 The gravitational force exerted on $m_1$ by $m_2$ is:
 
-$$\vec{F}_{12} = G \frac{m_1 m_2}{r^2} \hat{r}_{12}$$
+$$\vec{F}_{12} = G \frac{m_1 m_2}{r^2 + \epsilon^2} \hat{r}_{12}$$
 
 Applying Newton's second law $\vec{F} = m \vec{a}$, the accelerations of each particle are:
 
-$$\vec{a}_1 = \frac{\vec{F}_{12}}{m_1} = G \frac{m_2}{r^2} \hat{r}_{12}$$
+$$\vec{a}_1 = \frac{\vec{F}_{12}}{m_1} = G \frac{m_2}{r^2 + \epsilon^2} \hat{r}_{12}$$
 
-$$\vec{a}_2 = \frac{\vec{F}_{21}}{m_2} = G \frac{m_1}{r^2} \hat{r}_{21}$$
+$$\vec{a}_2 = \frac{\vec{F}_{21}}{m_2} = G \frac{m_1}{r^2 + \epsilon^2} \hat{r}_{21}$$
 
 #### The Dipole Paradox (Self-Accelerating Pair):
 Let $m_1 = +m$ (positive mass) and $m_2 = -m$ (negative mass):
@@ -62,7 +82,7 @@ $$U(r) = - \frac{G m_+ m_-}{r} = - \frac{G (+m)(-m)}{r} = + \frac{G m^2}{r} > 0$
 
 ### 3. Gravitational Potential Field Formulation
 
-The scalar gravitational potential $\Phi(\vec{r})$ at any spatial coordinate $\vec{r} = (x, y)$ is computed by summing contributions over all $N$ bodies:
+The scalar gravitational potential $\Phi(\vec{r})$ at any spatial coordinate $\vec{r} = (x, y, z)$ is computed by summing contributions over all $N$ bodies:
 
 $$\Phi(\vec{r}) = - \sum_{i=1}^{N} \frac{G m_i}{\|\vec{r} - \vec{r}_i\| + \epsilon}$$
 
@@ -90,27 +110,51 @@ Spinning dipoles produce frame-dragging torsion loops visualized as field vector
 
 ---
 
-## Features & Visualization Layers
+## Features & Visualization Modes
 
-- **2D/3D Hybrid Visualizer**:
-  - **2D Canvas**: Real-time particle integration and velocity vectors.
-  - **3D Potential Surface Grid**: Isometric wireframe surface projecting scalar potential $\Phi(x, y)$ as height $z$.
-  - **2D Potential Heatmap**: Color mapping where cyan indicates gravity wells ($+m$) and orange/red indicates potential hills ($-m$).
-  - **Vector Force Arrows**: Vector field mapping local gravitational acceleration $\vec{g} = -\nabla \Phi$.
-- **Floating Control Panel (`egui`)**:
-  - Floating, draggable, collapsible UI overlay.
-  - Controls for $G$, softening distance $\epsilon$, integration step $dt$, rod stiffness, and visual toggles.
-  - Interactive particle spawner: Add $+m$, $-m$, or linked dipoles at mouse position.
-- **Simulation Presets**:
-  1. **Self-Accelerating Drive**: Linear self-propulsion through particle fields.
-  2. **Spinning Torsion**: Rotating dipole generating gravitational torsion loops.
-  3. **Heavy Mass Well**: Dipole slingshot and orbit around a massive central body.
-  4. **Dipole Collision**: Interaction and scattering of head-on dipoles.
-  5. **Particle Swarm**: High-density signed mass N-body swarm.
+### 1. Full 3D Engine (`sim_3d`)
+- **Native 3D Viewport**: Interactive 3D orbiting camera with 360-degree yaw, pitch, and zoom.
+- **3D Rendered Spheres**: Particle bodies rendered as shaded 3D spheres.
+- **3D Motion Trails**: Spatial trajectory lines tracing particle trajectories in 3D.
+- **3D Vector Field Grid**: Volumetric gravitational field arrows computed across spatial sub-cubes.
+- **3D Wireframe Box**: Spatial bounding box and reference ground grid.
+- **Dual 3D egui Windows**: Floating control panel and 3D Telemetry HUD window.
+
+### 2. 2D / Isometric Engine (`gravitational_dipole`)
+- **2D Physics Canvas**: Real-time 2D spatial solver and particle trails.
+- **Isometric 3D Potential Surface Grid**: Wireframe surface projecting scalar potential $\Phi(x, y)$ as height $z$.
+- **2D Potential Heatmap**: Color mapping where cyan indicates gravity wells ($+m$) and orange/red indicates potential hills ($-m$).
+- **Vector Force Arrows**: Vector field mapping local gravitational acceleration $\vec{g} = -\nabla \Phi$.
 
 ---
 
-## Quickstart & Build Instructions
+## Simulation Presets
+
+| Preset | Description |
+| :--- | :--- |
+| **1. Self-Accelerating Drive** | Isolated dipole exhibiting constant relativistic acceleration along its axis. |
+| **2. Spinning Torsion Dipole** | Angular momentum dipole generating gravitomagnetic frame-dragging loops. |
+| **3. Heavy Gravity Well Orbit** | Dipole interaction, gravitational slingshot, and orbital decay around a massive body. |
+| **4. Binary Dipole Collision** | Scattering, displacement, and field dynamics of head-on dipole pairs. |
+| **5. Particle Swarm Cloud** | High-density signed mass N-body swarm exhibiting collective field phenomena. |
+
+---
+
+## Controls Reference
+
+| Control | Mode | Function |
+| :--- | :--- | :--- |
+| **Right Drag / Shift + Left Drag** | 3D (`sim_3d`) | Orbit camera view in 3D (Yaw / Pitch) |
+| **Mouse Wheel** | 3D (`sim_3d`) | Zoom 3D camera distance |
+| **Left Click + Drag** | Both | Reposition floating egui control windows |
+| **Preset Buttons (1 - 5)** | Both | Switch active simulation scenario |
+| **Spawn Buttons** | Both | Spawn $+m$, $-m$, or dipoles at target coordinates |
+| **Pause / Resume** | Both | Toggle simulation physics integration |
+| **Clear All** | Both | Remove all particles and reset scene |
+
+---
+
+## Build Prerequisites & WASM
 
 ### Prerequisites
 Rust toolchain (1.70+):
@@ -124,25 +168,9 @@ sudo apt update
 sudo apt install libx11-dev libxi-dev libgl1-mesa-dev libasound2-dev
 ```
 
-### Running Native Desktop App
-```bash
-cargo run --release
-```
-
-### WebAssembly (WASM) Deployment
+### WebAssembly (WASM) Target
 ```bash
 rustup target add wasm32-unknown-unknown
-cargo build --target wasm32-unknown-unknown --release
+cargo build --target wasm32-unknown-unknown --bin sim_3d --release
+cargo build --target wasm32-unknown-unknown --bin gravitational_dipole --release
 ```
-
----
-
-## Controls Reference
-
-| Control | Function |
-| :--- | :--- |
-| **Left Click + Drag** | Reposition floating egui control panel |
-| **Preset Buttons (1 - 5)** | Switch active simulation scenario |
-| **Spawn Buttons** | Create $+m$, $-m$, or dipoles at mouse coordinates |
-| **Pause / Resume** | Toggle simulation physics updates |
-| **Clear All** | Reset canvas particles |
